@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة التفاعلي - ECE 432</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #0f766e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 20px;
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 5px; }
+        h2 { color: var(--secondary-color); margin-top: 0; }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: #e2e8f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-right: 6px solid var(--secondary-color);
+            transition: transform 0.2s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .chapter-badge {
+            background-color: #ccfbf1;
+            color: var(--accent-color);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0f172a;
+            text-align: left; /* الأسئلة بالإنجليزية */
+            direction: ltr;
+        }
+
+        .answer-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .answer-btn:hover {
+            background-color: var(--primary-color);
+        }
+
+        .answer-container {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            display: none;
+            text-align: left;
+            direction: ltr;
+            white-space: pre-line;
+        }
+
+        .answer-container.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>جامعة الزقازيق - كلية الهندسة</h1>
+        <h2>قسم الإلكترونيات والاتصالات الكهربية</h2>
+        <p><strong>مساعد المذاكرة التفاعلي للاختبار النهائي (ECE 432)</strong></p>
+    </header>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterQuestions('all')">الكل (40)</button>
+        <button class="filter-btn" onclick="filterQuestions('ch1')">Ch 1: Digital Modulation</button>
+        <button class="filter-btn" onclick="filterQuestions('ch2')">Ch 2: OFDM</button>
+        <button class="filter-btn" onclick="filterQuestions('ch3')">Ch 3: Convolutional Code</button>
+        <button class="filter-btn" onclick="filterQuestions('ch4')">Ch 4: Spread Spectrum</button>
+    </div>
+
+    <div id="questions-pool">
+        </div>
+</div>
+
+<script>
+    // مصفوفة تحتوي على جميع البيانات المأخوذة من ملفك
+    const questionsData = [
+        // CHAPTER 1
+        {
+            id: 1, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Describe Binary Frequency Shift Keying (BFSK) and its applications.",
+            a: `Binary Frequency Shift Keying (BFSK) is a digital modulation scheme in which the frequency of the carrier signal is shifted between two discrete values in accordance with the binary input data, while the amplitude of the carrier remains constant.\n\n1) Mathematical Representation: The transmitted signal s(t) is defined as:\n* For Binary '1' (Mark): s1(t) = A cos(2*pi*f1*t), where f1 is the higher frequency (f1 = fc + df)\n* For Binary '0' (Space): s0(t) = A cos(2*pi*f0*t), where f0 is the lower frequency (f0 = fc - df)\n\n2) Characteristics: In BFSK, the bit rate equals the symbol (baud) rate because each frequency represents exactly one bit. It is a constant envelope modulation, which makes it less sensitive to amplitude non-linearities.\n\n3) Applications: Widely used in traditional low-speed telephone modems and high-frequency (HF) radio data transmission systems where simplicity and noise immunity are preferred.`
+        },
+        {
+            id: 2, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "A data bit sequence consists of the following string of bits 11 10 10 01. Evaluate and draw the nature of waveform transmitted by BPSK transmitter.",
+            a: `Binary Phase Shift Keying (BPSK) is a digital modulation technique where the phase of the carrier is shifted by 180 degrees (pi radians) to represent changes in binary logic.\n\n1) Evaluation of Phase Transitions for the sequence [1, 1, 1, 0, 1, 0, 0, 1]:\n* Bit 1 (Phase=0): Represented by +Ac cos(2*pi*fc*t)\n* Bit 1 (Phase=0): No phase change (remains at 0)\n* Bit 1 (Phase=0): No phase change (remains at 0)\n* Bit 0 (Phase=pi): A 180-degree phase shift occurs at the transition from 1 to 0. Waveform is inverted: -Ac cos(2*pi*fc*t)\n* Bit 1 (Phase=0): A 180-degree phase shift occurs at the transition from 0 to 1.\n* Bit 0 (Phase=pi): A 180-degree phase shift occurs at the transition from 1 to 0.\n* Bit 0 (Phase=pi): No phase change (remains at pi)\n* Bit 1 (Phase=0): A 180-degree phase shift occurs at the transition from 0 to 1.\n\n2) Waveform Nature: The BPSK transmitter output maintains constant amplitude and frequency. The only change is a sudden 180-degree phase inversion (zero-crossing phase reversal) at the bit boundaries whenever the bit changes (1->0 or 0->1). When adjacent bits are identical (1->1 or 0->0), the sinusoidal waveform continues smoothly without any transition.`
+        },
+        {
+            id: 3, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Discuss M-ary modulation techniques and explain how they improve data transmission efficiency.",
+            a: `M-ary modulation techniques are digital modulation schemes that send one of M possible signals (symbols) during each signaling interval T, where M is the modulation order (M = 2^n, and n is the number of bits per symbol).\n\n1) Improvement of Spectral Efficiency: Instead of sending only 1 bit per symbol (as in binary modulation), M-ary modulation sends n bits per symbol. For a fixed bit rate Rb, the symbol rate Rs is reduced to Rs = Rb/n. This directly reduces the required channel bandwidth (BW = 2*Rs = 2*Rb/n).\n\n2) Increased Data Rate: For a fixed channel bandwidth, M-ary modulation allows the system to transmit data at a higher rate (n times faster than binary systems).\n\n3) Trade-off: The main drawback of increasing M is that the constellation points become closer together (for MPSK/MQAM), making the system more vulnerable to noise and requiring a higher Signal-to-Noise Ratio (Eb/No) to maintain the same bit error rate (except for MFSK which trades bandwidth for power).`
+        },
+        {
+            id: 4, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Define the general concept of M-ary data transmission and contrast it with binary data transmission.",
+            a: `M-ary data transmission is a method where digital data is grouped into symbols of n bits, and each symbol corresponds to one of M = 2^n possible waveforms transmitted over the channel.\n\nContrast between M-ary and Binary Transmission:\n* Modulation Order: Binary uses M=2 (two states like 0 or 1). M-ary uses M=2^n (where M>2, e.g., 4, 8, 16, 64 states).\n* Bits per Symbol: Binary transmits 1 bit per symbol. M-ary transmits n = log2(M) bits per symbol.\n* Symbol Duration: In M-ary, symbol duration T is n times the bit duration Tb (T = n*Tb). In binary, symbol duration equals bit duration (T = Tb).\n* Bandwidth Requirement: For a given bit rate, M-ary requires a narrower channel bandwidth compared to binary, leading to higher bandwidth efficiency.\n* Complexity: M-ary transmitters and receivers are significantly more complex because they must generate and distinguish between multiple amplitudes, phases, or frequencies.`
+        },
+        {
+            id: 5, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "State the mathematical relationship between the number of possible signals (M), the number of bits per symbol (n), and symbol duration (T).",
+            a: `The mathematical relationships between these key parameters are defined as follows:\n\n* Number of Possible Signals (M): M = 2^n or n = log2(M), where n is the number of bits grouped to form a single symbol.\n* Symbol Duration (T): T = n * Tb, where Tb is the duration of a single bit. Substituting n: T = Tb * log2(M).\n* Relationship with Rates: The symbol rate Rs = 1/T is related to the bit rate Rb = 1/Tb by: Rs = Rb/n = Rb / log2(M).`
+        },
+        {
+            id: 6, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Discuss how QPSK impacts the data rate and channel bandwidth requirements compared to standard BPSK.",
+            a: `Quadrature Phase Shift Keying (QPSK) is a 4-ary modulation scheme (M=4, n=2 bits/symbol), whereas Binary Phase Shift Keying (BPSK) is a binary scheme (M=2, n=1 bit/symbol).\n\n1) Impact on Data Rate: At a constant symbol rate (baud rate), QPSK transmits twice the data rate of BPSK because it carries 2 bits per symbol instead of 1.\n\n2) Impact on Channel Bandwidth: For a constant bit rate Rb, the symbol rate of QPSK is half that of BPSK (Rs_QPSK = Rb/2, while Rs_BPSK = Rb). Since the required transmission bandwidth is directly proportional to the symbol rate, QPSK requires half the channel bandwidth compared to BPSK (BW_QPSK = Rb/2, whereas BW_BPSK = Rb).\n\n3) Conclusion: QPSK doubles the spectral efficiency (bits/s/Hz) of the communication channel compared to BPSK without requiring more bandwidth.`
+        },
+        {
+            id: 7, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Contrast the energy efficiency behavior of MFSK against MPSK as the modulation order M is increased at a fixed bit error probability.",
+            a: `Energy efficiency represents the minimum Eb/No (energy per bit to noise power spectral density ratio) required to maintain a specific bit error probability (Pb). The impact of increasing M is opposite for these two schemes:\n\n* M-ary Frequency Shift Keying (MFSK): As M increases, MFSK becomes MORE energy-efficient (required Eb/No decreases). In MFSK, adding frequencies expands the signal space orthogonally. In the limit as M approaches infinity, the Eb/No required for error-free transmission approaches the Shannon limit of -1.59 dB. However, this comes at the expense of an exponential increase in required channel bandwidth.\n\n* M-ary Phase Shift Keying (MPSK): As M increases, MPSK becomes LESS energy-efficient (required Eb/No increases). In MPSK, all M constellation points are packed onto a circle of constant radius. As M increases, the distance between adjacent constellation points decreases, making the system highly susceptible to noise. To maintain the same error probability, the transmit power (and thus Eb/No) must be increased. However, MPSK achieves very high bandwidth efficiency.`
+        },
+        {
+            id: 8, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Explain why BPSK and QPSK share the same energy efficiency despite having different constellation configurations.",
+            a: `Although QPSK has four constellation points and BPSK has two, they share the exact same bit error probability (Pb) curve as a function of Eb/No due to carrier orthogonality:\n\n1) Quadrature Carrier Decomposition: A QPSK signal can be mathematically decomposed into two independent BPSK signals transmitted in quadrature: one on the in-phase carrier cos(2*pi*fc*t) and one on the quadrature carrier sin(2*pi*fc*t).\n\n2) Orthogonality: Because the sine and cosine carriers are orthogonal, they do not interfere with each other. The receiver can demodulate the in-phase channel and the quadrature channel independently without any cross-talk.\n\n3) Energy Distribution: A QPSK symbol carries 2 bits of information and has twice the energy of a BPSK symbol (Es = 2*Eb). When split into the two orthogonal BPSK channels, each channel carries 1 bit with energy Eb. Since the noise affecting each channel is independent and has the same power density No, the bit error rate of each channel is identical to a standard BPSK system. Thus, Pb_QPSK = Pb_BPSK = Q(sqrt(2*Eb/No)).`
+        },
+        {
+            id: 9, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Describe Quadrature Phase Shift Keying (QPSK) and explain how it can double the system data rate without increasing the transmission bandwidth.",
+            a: `QPSK is an M-ary phase modulation technique where the phase of the carrier is shifted to one of four orthogonal values (e.g., 45, 135, -135, and -45 degrees) to represent 2 bits per symbol.\n\n1) Data Splitting: The high-speed incoming serial binary data stream is split into two parallel lower-rate streams: the In-phase (I) stream (even bits) and the Quadrature (Q) stream (odd bits).\n\n2) Orthogonal Modulation: The I stream modulates the carrier cos(2*pi*fc*t) and the Q stream modulates sin(2*pi*fc*t). The modulated components are summed for transmission.\n\n3) Bandwidth Preservation: Since the serial bit stream is split into two parallel streams, the symbol duration on each carrier is doubled (T = 2*Tb). Because the required bandwidth depends only on the symbol rate (Rs = 1/T = 1/(2*Tb)), the bandwidth is cut in half. Thus, by utilizing the quadrature dimension of the carrier wave, QPSK transmits twice the data rate of BPSK within the exact same channel bandwidth.`
+        },
+        {
+            id: 10, ch: "ch1", chName: "Ch 1: Digital Modulation",
+            q: "Distinguish between Bandwidth-Limited Systems and Power-Limited Systems, and outline the proper system design considerations for choosing a modulation scheme for each.",
+            a: `* Bandwidth-Limited Systems:\n- Definition: Systems where the allocated channel bandwidth is scarce, but transmit power is relatively available (e.g., copper telephone lines, terrestrial microwave links).\n- Design Consideration: The primary goal is to maximize the bandwidth efficiency (rho = Rb/B in bits/s/Hz).\n- Modulation Selection: High-order modulation schemes such as M-ary QAM (16-QAM, 64-QAM, 256-QAM) or M-ary PSK (8-PSK, 16-PSK) are selected because they pack multiple bits per symbol, reducing the required channel bandwidth.\n\n* Power-Limited Systems:\n- Definition: Systems where the available transmit power is highly restricted (often due to battery limits or long distances) but bandwidth is relatively abundant (e.g., deep-space links, satellites, mobile uplinks).\n- Design Consideration: The primary goal is to minimize the required energy per bit (Eb/No) to achieve a target error rate.\n- Modulation Selection: Power-efficient schemes such as BPSK, QPSK, M-ary FSK, or Spread Spectrum (DSSS/FHSS) are chosen. For instance, MFSK reduces the required Eb/No as M increases, trading bandwidth to save power.`
+        },
+
+        // CHAPTER 2
+        {
+            id: 11, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Explain how the delayed version of an OFDM symbol causes Inter-symbol Interference with a subsequent adjacent symbol.",
+            a: `In a wireless mobile channel, multipath propagation causes the transmitted signal to arrive at the receiver via multiple paths with different time delays (delay spread).\n\n1) Overlap in Time Domain: When successive OFDM symbols are transmitted continuously, the late-arriving multipath components (echoes) of the previous symbol (Symbol i-1) overlap in time with the early-arriving components of the current symbol (Symbol i).\n\n2) Destruction of Orthogonality: This time overlap corrupts the beginning of the current OFDM symbol. When the receiver performs the Fast Fourier Transform (FFT) on the received signal, the presence of the previous symbol's energy acts as noise, causing Inter-symbol Interference (ISI) and destroying the mathematical orthogonality between the subcarriers.`
+        },
+        {
+            id: 12, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Detail how a Cyclic Prefix is created from an OFDM symbol before transmission.",
+            a: `The Cyclic Prefix (CP) is a crucial guard interval added to each OFDM symbol in the time domain to combat multipath delay spread.\n\n1) Symbol Generation: Initially, the frequency-domain data symbols modulate the subcarriers, and an Inverse Fast Fourier Transform (IFFT) converts them into an OFDM time-domain block of duration T (comprising N samples).\n\n2) Copying the Tail: A specific number of samples (G samples) from the end (tail) of the time-domain OFDM symbol are copied. The duration of these samples is Tg.\n\n3) Insertion at the Front: These copied samples are appended to the beginning of the same OFDM symbol, creating an extended symbol of total duration T + Tg.\n\n4) Typical Ratio: In standard implementations like IEEE 802.11, the CP length is typically 1/4 of the OFDM symbol duration (CP:data = 1:4).`
+        },
+        {
+            id: 13, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "How does the redundant segment of the Cyclic Prefix act as a buffer to safely dissipate delayed channel echoes.",
+            a: `The Cyclic Prefix (CP) acts as a temporal buffer zone between successive OFDM symbols:\n\n1) Absorbing Multipath Echoes: The duration of the CP (Tg) is chosen to be longer than the maximum delay spread of the channel (tau_max). When multipath echoes of the previous symbol arrive, they overlap only within the CP interval at the beginning of the current symbol.\n\n2) Discarding the CP: At the receiver, the guard interval (CP) containing the corrupted echoes is discarded (removed) before the signal is passed to the FFT block. Because the echoes dissipate entirely within the CP, the remaining data portion of the OFDM symbol is completely free of ISI.\n\n3) Preserving Orthogonality: Since the CP is a copy of the tail, it makes the OFDM symbol appear periodic. A delay in the time domain corresponds to a simple phase rotation in the frequency domain, which can easily be corrected, thus maintaining subcarrier orthogonality.`
+        },
+        {
+            id: 14, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Contrast how a deep fade frequency interval impacts a single wide-band carrier system versus an OFDM multi-subcarrier system.",
+            a: `* Single Wide-band Carrier System: The entire signal is transmitted over a single high-rate carrier occupying the whole wide bandwidth. When a frequency-selective deep fade occurs, it destroys a large portion of the signal spectrum. This causes severe distortion, and the receiver requires a highly complex, multi-tap time-domain equalizer to reconstruct the data.\n\n* OFDM Multi-subcarrier System: OFDM divides the wideband channel into a large number of narrow-band subchannels (subcarriers). A frequency-selective deep fade only affects a few subcarriers, meaning only a small fraction of the transmitted data is lost. The remaining subcarriers are unaffected. This localized loss can be easily corrected using Forward Error Correction (FEC) codes. Furthermore, each subcarrier experiences flat fading, which simplifies equalization to a simple one-tap frequency-domain equalizer.`
+        },
+        {
+            id: 15, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Evaluate alternative techniques to mitigate high peak-to-average power ratio (PAPR) OFDM.",
+            a: `OFDM signals have a high PAPR because summing many independent subcarriers in-phase can produce very high peaks. The primary mitigation techniques are:\n\n* Input Back-Off (IBO): Operating the power amplifier (PA) in its linear region by reducing the average input power.\nEvaluation: Simple, but reduces the power efficiency of the PA and increases hardware cost.\n\n* Clipping and Filtering: Clipping the peak amplitudes above a certain threshold before transmission.\nEvaluation: Easy to implement, but introduces in-band noise (degrading BER) and out-of-band spectral regrowth (interference).\n\n* Specialized Coding & Phase Adjustment: Using block codes (e.g., Golay complementary sequences) or phase shifts to prevent subcarriers from aligning in-phase.\nEvaluation: Effective, but reduces the effective data rate due to code overhead.\n\n* SC-FDMA (Pre-coded OFDM): Applying an N-point DFT to the data symbols before subcarrier mapping.\nEvaluation: Highly effective. It converts the multi-carrier signal into a single-carrier-like signal, significantly reducing PAPR (used in LTE uplink).`
+        },
+        {
+            id: 16, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "What makes SC-FDMA different from OFDM?",
+            a: `Single Carrier-Frequency Division Multiple Access (SC-FDMA) differs from OFDM in the following ways:\n\n* Transmitter Structure: SC-FDMA includes an extra N-point DFT block *before* the subcarrier mapping and IFFT. OFDM maps data directly to subcarriers.\n* Signal Transmission: OFDM transmits data symbols in parallel (multi-carrier), where each subcarrier carries a low-rate symbol. SC-FDMA transmits data symbols in series (single-carrier), where each symbol is spread across all allocated subcarriers.\n* PAPR Performance: SC-FDMA has a much lower Peak-to-Average Power Ratio (PAPR) than OFDM because of its single-carrier characteristics.\n* Receiver Complexity: SC-FDMA requires frequency-domain equalization (FDE) at the receiver to combat ISI, whereas OFDM equalization is much simpler.`
+        },
+        {
+            id: 17, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "What benefits do you get from SC-FDMA in LTE uplink?",
+            a: `LTE utilizes SC-FDMA in the uplink (mobile device to base station) to achieve the following benefits:\n\n1) Low PAPR: The single-carrier nature of SC-FDMA reduces the PAPR compared to OFDM. This allows the mobile device's power amplifier (PA) to operate close to its saturation point, maximizing power efficiency.\n2) Extended Battery Life: Higher power amplifier efficiency directly translates to lower power consumption, which is critical for extending the battery life of mobile devices.\n3) Reduced Device Cost: Because the PAPR is low, mobile devices can use cheaper, smaller, and less complex power amplifiers.\n4) Increased Coverage Range: Lower PAPR allows the mobile station to transmit at a higher average power, increasing the uplink range and cell coverage.`
+        },
+        {
+            id: 18, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Explain how OFDM permits multiple synchronized transmitters to broadcast the same signal on the identical frequency constructively.",
+            a: `This technique is known as a Single Frequency Network (SFN). OFDM enables SFNs through the following mechanism:\n\n1) Multipath Interpretation: When multiple synchronized transmitters broadcast the exact same OFDM signal on the same frequency, the receiver receives a superposition of these signals. Because of the different distances to the transmitters, the signals arrive with different time delays, which the receiver perceives simply as multipath echoes.\n2) Guard Interval (CP) Absorption: As long as the maximum difference in arrival time between the signals is smaller than the Cyclic Prefix (CP) duration, the receiver can discard the CP and process the combined signals without any Inter-symbol Interference.\n3) Constructive Combination: Instead of causing destructive interference, the signals from different transmitters combine constructively in the frequency domain, enhancing the signal strength (diversity gain) and eliminating coverage dead zones.`
+        },
+        {
+            id: 19, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Explain what each term represents in the OFDM equation and why summing many independent narrowband signals creates high peak values.",
+            a: `In OFDM, the time-domain signal is generated by summing N modulated subcarriers via an IFFT:\nx(t) = (1/sqrt(N)) * Sum_{k=0}^{N-1} { X[k] * e^(j*2*pi*k*t/N) }\n\n* X[k]: The complex data symbol (from QPSK/QAM) modulating the k-th subcarrier.\n* e^(j*2*pi*k*t/N): The k-th orthogonal subcarrier wave at frequency fk = k/T.\n* N: The total number of subcarriers.\n\n* Why High Peaks Occur: Each subcarrier is modulated independently, so their phases are random. At certain time instances, the phases of many subcarriers can align in-phase. When this happens, their amplitudes add up constructively in the time domain, creating a very large peak. The peak power can be N times the average power, resulting in a high Peak-to-Average Power Ratio (PAPR).`
+        },
+        {
+            id: 20, ch: "ch2", chName: "Ch 2: OFDM",
+            q: "Construct a deep comparative analysis between OFDM and OFDMA focusing on basic principles, resource allocation, flexibility, system scalability under user congestion, and hardware complexity.",
+            a: `* Basic Principle:\n- OFDM: A single-user scheme where the entire frequency band (all subcarriers) is allocated to one user at any given time.\n- OFDMA: A multi-user scheme where subcarriers are divided into subsets called Resource Units (RUs), which are assigned to different users simultaneously.\n\n* Resource Allocation:\n- OFDM: Allocations are fixed in the frequency domain (time-slot scheduling only).\n- OFDMA: Allocations are dynamic in both time and frequency domains, allowing fine-grained scheduling.\n\n* Flexibility & Efficiency:\n- OFDM: Inefficient for small packets (the entire band must be allocated, wasting spectrum).\n- OFDMA: Highly flexible. Small packets (like voice/IoT) use small RUs, while large packets (video) use large RUs, maximizing spectral efficiency.\n\n* Scalability & Congestion:\n- OFDM: Prone to high latency and congestion under heavy user loads.\n- OFDMA: Highly scalable. It minimizes congestion and latency in crowded environments by serving multiple users concurrently (Wi-Fi 6/7, 5G).\n\n* Hardware Complexity:\n- OFDM: Lower complexity at both transmitter and receiver.\n- OFDMA: Significantly higher complexity due to the need for advanced dynamic schedulers, tight synchronization, and channel estimation for multiple users.`
+        },
+
+        // CHAPTER 3
+        {
+            id: 21, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "What is the difference between block code and convolution code? Which one is more preferred for wireless communication? And why?",
+            a: `* Block Codes: Divide the incoming bit stream into independent blocks of k bits and encode them into blocks of n bits (n > k). They have no memory; the output codeword depends only on the current k-bit input block.\n\n* Convolutional Codes: Process the input bits as a continuous stream. They have memory; the encoder outputs depend not only on the current input bit but also on several previous input bits stored in shift registers.\n\n* Preference & Why: Convolutional codes (and their concatenated versions like Turbo codes/LDPC) are highly preferred in wireless communication. Wireless channels suffer from fading and noise, which causes burst errors. Convolutional codes, when paired with interleaving, are extremely robust against burst errors. They also provide high coding gain and can be decoded optimally using soft-decision algorithms (like Viterbi).`
+        },
+        {
+            id: 22, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "For a (2, 1, 2) convolutional encoder with g1=[1,1,1] and g2=[1,0,1]: (a) Encode 11010100 (b) Viterbi decode Z = [01 00 01 00 10 11 11 00].",
+            a: `The encoder parameters are:\n* Input bits (k)=1, Output bits (n)=2, Memory elements (m)=2, Constraint Length (L)=3.\n* Generator vectors: g1=[1,1,1] (v1=s1^s2^s3), g2=[1,0,1] (v2=s1^s3).\n\na) Encoding the sequence 11010100 (Starting from S0=00):\n1. Input 1 -> Transition S0->S2. Output: 11\n2. Input 1 -> Transition S2->S3. Output: 01\n3. Input 0 -> Transition S3->S1. Output: 01\n4. Input 1 -> Transition S1->S2. Output: 00\n5. Input 0 -> Transition S2->S1. Output: 10\n6. Input 1 -> Transition S1->S2. Output: 00\n7. Input 0 -> Transition S2->S1. Output: 10\n8. Input 0 -> Transition S1->S0. Output: 11\n* Encoded Output Sequence: 11 01 01 00 10 00 10 11\n\nb) Viterbi decoding of Z = [01 00 01 00 10 11 11 00]:\nBy computing the Hamming distances at each trellis stage, the path with the minimum metric (total distance of 3) is found:\n* The decoded state path is: S0 -> S2 -> S3 -> S1 -> S2 -> S1 -> S0 -> S2 -> S1\n* The decoded input bit sequence is: 11010010.`
+        },
+        {
+            id: 23, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Discuss how you might attempt to estimate the high gain with two convolutional codes.",
+            a: `To achieve high coding gain approaching the Shannon limit, we can concatenate two convolutional codes in a parallel structure, which forms a Turbo Code:\n\n1) Encoder Structure: The input bit sequence is encoded directly by the first convolutional encoder (Encoder 1). The same input sequence is passed through an interleaver (pi) to permute the bit order and is then encoded by the second convolutional encoder (Encoder 2).\n\n2) Transmission: The systematic (original) bits and the parity bits from both encoders are transmitted.\n\n3) Iterative Decoding: The receiver uses two decoders. Decoder 1 decodes the output of Encoder 1 and passes soft-decision (reliability) information to Decoder 2. Decoder 2 uses this information, along with the output of Encoder 2, to perform decoding and feeds back updated information. This iterative process repeats, dramatically increasing coding gain (approaching within 0.5 dB of the Shannon limit).`
+        },
+        {
+            id: 24, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Define Low-Density Parity-Check (LDPC) codes and explain what structural property makes their parity-check matrix unique.",
+            a: `* Definition: LDPC codes are a class of highly efficient linear block codes used for forward error correction in high-speed communication systems.\n\n* Unique Parity-Check Matrix (H) Property: The H matrix of an LDPC code is exceptionally sparse, meaning the density of '1's is extremely low compared to '0's (low density). This sparsity is critical because it ensures that the decoding complexity scales linearly with the block length, allowing the use of highly efficient, parallelizable graphical decoding algorithms (such as the Sum-Product or Belief Propagation algorithms on Tanner graphs).`
+        },
+        {
+            id: 25, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Detail the structural differences between regular and irregular LDPC codes and explain why irregular configurations offer superior error correction.",
+            a: `* Regular LDPC Codes: In a regular LDPC code, the parity-check matrix H has a uniform structure. Every column has the exact same number of '1's (column weight wc), and every row has the exact same number of '1's (row weight wr).\n\n* Irregular LDPC Codes: In an irregular LDPC code, the weights of the rows and columns in the matrix H vary (non-uniform). Some variable nodes and check nodes have many connections, while others have very few.\n\n* Why Irregular is Superior: During iterative decoding on a Tanner graph, the nodes with higher degrees (more connections) receive more information and converge to their correct values very quickly. These corrected high-degree nodes then act as reliable guides to correct the connected lower-degree nodes in subsequent iterations. This wave-like convergence allows irregular LDPC codes to achieve error correction performance extremely close to the Shannon limit, outperforming regular LDPC codes.`
+        },
+        {
+            id: 26, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Define the constraint length of a convolutional code and state its mathematical relationship to the total number of shift register stages.",
+            a: `* Definition: The constraint length (L) of a convolutional code is the number of shift register stages over which a single input bit can influence the output encoder symbols.\n\n* Mathematical Relationship: If the encoder contains m shift register memory stages (memory elements), the constraint length L is given by:\nL = m + 1\n\nFor example, if the encoder has 2 memory elements, the constraint length L is 3, meaning each input bit remains in the encoder for 3 bit intervals, affecting the outputs generated during those intervals.`
+        },
+        {
+            id: 27, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Explain how shift registers store state information in a convolutional encoder and describe how each output symbol depends on past bits.",
+            a: `1) State Information Storage: The shift register in a convolutional encoder acts as a memory unit. At any time instant, the binary values stored in the m memory stages represent the current 'state' of the encoder. For an encoder with m memory stages, there are 2^m possible states.\n\n2) Memory Effect: When a new input bit enters, the bits in the register shift forward. The oldest bit is discarded, and the new state is established.\n\n3) Output Dependence: Each output symbol is generated by modulo-2 addition (XOR) of selected taps of the shift register. Since the adders are connected to both the current input stage and the past memory stages, each output symbol is mathematically dependent on both the current input bit and the m past input bits. This memory creates a continuous dependency, allowing the receiver to correct errors.`
+        },
+        {
+            id: 28, ch: "ch3", chName: "Ch 3: Convolutional Code",
+            q: "Discuss the performance consequences of choosing a longer constraint length for a convolutional code in terms of coding gain and decoding duration.",
+            a: `* Coding Gain (Positive Impact): Choosing a longer constraint length L increases the memory of the encoder and the minimum free distance (dfree) of the code. This makes the code more powerful, resulting in a higher coding gain (better error correction capability).\n\n* Decoding Duration & Complexity (Negative Impact): The number of states in the trellis diagram is 2^(L-1). The Viterbi decoding algorithm must search all states at each trellis step. Therefore, the computational complexity and decoding duration increase exponentially with L (O(2^L)). This requires more hardware resources and introduces decoding latency.`
+        },
+
+        // CHAPTER 4
+        {
+            id: 29, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Explain the principle of operation of direct sequence spread spectrum with its noise performance parameters. How pseudo noise is generated?",
+            a: `* Principle of Operation: DSSS spreads the signal bandwidth by multiplying the narrowband data signal (bit rate Rb) directly with a high-rate pseudo-noise (PN) code (chip rate Rc, where Rc >> Rb). This expands the signal bandwidth from B to Bss = Rc, lowering the power spectral density. At the receiver, the signal is de-spread by multiplying it with the identical synchronized PN code, restoring the narrowband signal while spreading any interference.\n\n* Noise Performance Parameters:\n1. Processing Gain (Gp): Gp = Bss / B = Rc / Rb. It represents the SNR improvement after de-spreading.\n2. Jamming Margin (Mj): Mj (dB) = Gp (dB) - (Eb/No)min (dB). It is the maximum jammer power the system can tolerate.\n\n* How PN is Generated: PN sequences are generated using a Linear Feedback Shift Register (LFSR). It consists of m shift registers connected to a feedback loop with XOR gates. The output sequence is periodic, looks random, and is determined by a generator polynomial.`
+        },
+        {
+            id: 30, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Explain the principle of operation of FHSS with its necessary components and types of hopping.",
+            a: `* Principle of Operation: In FHSS, the available bandwidth is divided into multiple frequency channels. The carrier frequency of the signal is hopped pseudo-randomly from channel to channel at fixed time intervals (hop duration Tc) according to a PN sequence. The receiver hops in synchronization with the transmitter to demodulate the signal.\n\n* Components:\n- Transmitter: Data -> FSK Modulator -> Mixer (with frequency synthesizer controlled by PN generator) -> Antenna.\n- Receiver: Antenna -> Mixer (controlled by synchronized frequency synthesizer and PN generator) -> FSK Demodulator -> Decoded Data.\n\n* Types of Hopping:\n1. Slow Hopping: Multiple bits are transmitted on a single frequency hop.\n2. Fast Hopping: The carrier frequency hops multiple times during a single bit period, providing high jam resistance.`
+        },
+        {
+            id: 31, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Classify SS modulation technique based upon the operating concept and explain in detail DSSS and FHSS.",
+            a: `* Classification:\n1. Pure Spread Spectrum: DSSS (Direct Sequence), FHSS (Frequency Hopping), THSS (Time Hopping).\n2. Hybrid Spread Spectrum: Combinations like DS/FH, DS/TH, FH/TH, DS/FH/TH.\n\n* DSSS in Detail: Multiplies data directly by a high-speed serial PN code. It provides instantaneous spreading, utilizes phase coherent modulation (BPSK), is highly sensitive to synchronization, and is used in GPS and Wi-Fi.\n\n* FHSS in Detail: Hops the carrier frequency periodically using the parallel output of a PN generator. It provides sequential spreading, uses non-coherent modulation (FSK), is highly resistant to multipath fading and co-channel interference, and is used in Bluetooth.`
+        },
+        {
+            id: 32, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Explain with details three important properties of PN sequences.",
+            a: `* 1. Balance Property: In each period of a maximal-length sequence, the number of binary '1's and the number of binary '0's differs by at most one. For example, a sequence of period 15 will have 8 ones and 7 zeros.\n\n* 2. Run Length Property: A 'run' is a consecutive sequence of identical digits. In a PN sequence, 1/2 of the runs are of length 1, 1/4 of length 2, 1/8 of length 3, and so on. This closely mimics the distribution of runs in pure random noise.\n\n* 3. Correlation Property: If a PN sequence is compared with any cyclic shift of itself, the number of matching bits differs from the number of mismatching bits by at most one. This means the autocorrelation function has a single sharp peak at zero shift, which makes time synchronization between transmitter and receiver extremely easy.`
+        },
+        {
+            id: 33, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Mention three disadvantages of Spread Spectrum Techniques.",
+            a: `1) Large Bandwidth Overhead: Requires a much wider channel bandwidth than traditional narrowband communication, which can lead to low spectral efficiency if not shared via CDMA.\n\n2) Complex Circuitry: Requires highly sophisticated hardware for code synchronization (acquisition and tracking) and precise clock generation.\n\n3) High Power Consumption: The high-speed digital processing needed for spreading and de-spreading at the chip rate leads to higher power consumption, which is critical for battery-powered devices.`
+        },
+        {
+            id: 34, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "A PN sequence generator uses a feedback shift register of length 4. If the chip rate is 10^8 chips/sec, calculate the chip and PN sequence duration.",
+            a: `1) Given Parameters: Shift register length (m) = 4, Chip rate (Rc) = 10^8 chips/sec.\n2) Chip Duration (Tc): Tc = 1 / Rc = 1 / 10^8 = 10^-8 seconds = 10 nanoseconds.\n3) PN Sequence Period (N): N = 2^m - 1 = 2^4 - 1 = 15 chips.\n4) PN Sequence Duration (TN): TN = N * Tc = 15 * 10^-8 = 1.5 * 10^-7 seconds = 150 nanoseconds.`
+        },
+        {
+            id: 35, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Describe the basic mechanism of how an injection of pseudo-random noise reduces the effects of signal fading.",
+            a: `1) Broadband Spreading: By multiplying the narrowband data with a PN code, the signal is spread across a very wide frequency band. This reduces its power spectral density.\n\n2) Selective Fading Mitigation: In a wireless channel, multipath fading is frequency-selective, meaning only narrow frequency bands experience deep fades. Since the spread signal spans a very wide bandwidth, a deep fade only affects a tiny fraction of the signal's energy.\n\n3) De-spreading Average: During de-spreading at the receiver, the signal is averaged over the entire wide bandwidth. The energy loss in the faded frequency band is minor compared to the total signal energy, keeping the overall signal recovery robust.`
+        },
+        {
+            id: 36, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Differentiate between 'Instantaneous Spreading' and 'Sequential Spreading' based on the type of shift register output used.",
+            a: `* Instantaneous Spreading (DSSS):\n- Output Used: Serial Output of the PN shift register.\n- Mechanism: The serial chip stream is directly multiplied with the data bits at every chip interval, spreading the bandwidth instantaneously in the time domain.\n\n* Sequential Spreading (FHSS):\n- Output Used: Parallel Outputs of the PN shift register.\n- Mechanism: The parallel outputs are read as a digital address to control a frequency synthesizer. The carrier frequency is changed sequentially at each hop interval.`
+        },
+        {
+            id: 37, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Differentiate between Wideband DSSS and Narrowband DSSS systems.",
+            a: `* Wideband DSSS: Uses a very wide bandwidth spreading signal (large chip rate Rc). The signal is spread across a broad spectrum (e.g., several MHz to GHz). It offers high processing gain, excellent jamming resistance, and is used in GPS and military communications.\n\n* Narrowband DSSS: Uses a relatively narrow spreading signal (smaller chip rate Rc). The processing gain is lower, and the signal occupies a smaller bandwidth. It is used in localized, lower-speed applications like Zigbee and older wireless LANs.`
+        },
+        {
+            id: 38, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Explain why military radio applications highly prefer fast-frequency hopping over slow-frequency hopping.",
+            a: `1) Definition: In Fast-Frequency Hopping (FFH), the carrier hops multiple times during a single bit period. In Slow-Frequency Hopping (SFH), the carrier remains at the same frequency for multiple bit periods.\n\n2) Anti-Jamming Capabilities: FFH is highly resistant to active 'follower jammers' (jammers that try to listen to the signal, identify the frequency, and transmit a jamming signal on it). In FFH, by the time the jammer detects the frequency, the transmitter has already hopped to a new frequency.\n\n3) Frequency Diversity: FFH provides excellent frequency diversity. If a particular frequency is jammed or experiences a deep fade, only a fraction of a single bit is lost, which can be easily recovered using error-correcting codes.`
+        },
+        {
+            id: 39, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Identify the typical modulation techniques employed alongside FHSS versus those paired with DSSS.",
+            a: `* Frequency Hopping Spread Spectrum (FHSS): Typically paired with Frequency Shift Keying (FSK) or M-ary FSK (MFSK). FSK is non-coherent and highly robust to the frequency offsets and phase noise that occur when hopping frequencies rapidly.\n\n* Direct Sequence Spread Spectrum (DSSS): Typically paired with phase-coherent modulation techniques like Binary Phase Shift Keying (BPSK), Quadrature Phase Shift Keying (QPSK), or Quadrature Amplitude Modulation (QAM). Since the carrier frequency is constant, the receiver can maintain phase coherence, which provides superior spectral and power efficiency.`
+        },
+        {
+            id: 40, ch: "ch4", chName: "Ch 4: Spread Spectrum",
+            q: "Analyze the Run Length Property of an output sequence with a period of 15 bits. Calculate the total expected number of runs and describe how their lengths should theoretically be distributed.",
+            a: `1) Total Number of Runs: For a shift register of length m = 4, the period N = 2^4 - 1 = 15 bits. The total number of runs is: Runs = 2^(m-1) = 2^(4-1) = 8 runs.\n\n2) Theoretical Run Length Distribution: According to the run length property, the 8 runs should be distributed as follows:\n* 1/2 of the runs (4 runs) are of length 1: (2 runs of '1' and 2 runs of '0')\n* 1/4 of the runs (2 runs) are of length 2: (1 run of '1' and 1 run of '0')\n* 1/8 of the runs (1 run) are of length 3: (typically a run of '0')\n* 1 run of length m = 4: (maximal run of '1's)\n* Total runs = 4 + 2 + 1 + 1 = 8 runs.\n\nTotal bits represented = (4*1) + (2*2) + (1*3) + (1*4) = 15 bits.`
+        }
+    ];
+
+    // دالة لتوليد الكروت برمجياً عند فتح الصفحة
+    function generateCards() {
+        const pool = document.getElementById('questions-pool');
+        pool.innerHTML = '';
+        
+        questionsData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = `question-card ${item.ch}`;
+            
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="question-number">Question ${item.id}</span>
+                    <span class="chapter-badge">${item.chName}</span>
+                </div>
+                <div class="question-text">${item.q}</div>
+                <button class="answer-btn" onclick="toggleAnswer(${item.id})">عرض / إخفاء الإجابة</button>
+                <div class="answer-container" id="ans-${item.id}">${item.a}</div>
+            `;
+            pool.appendChild(card);
+        });
+    }
+
+    // دالة إظهار وإخفاء الإجابة
+    function toggleAnswer(id) {
+        const ansContainer = document.getElementById(`ans-${id}`);
+        ansContainer.classList.toggle('show');
+    }
+
+    // دالة التصفية حسب الشابتر
+    function filterQuestions(ch) {
+        // تغيير شكل الأزرار النشطة
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // إخفاء وإظهار الكروت بناء على الاختيار
+        const cards = document.querySelectorAll('.question-card');
+        cards.forEach(card => {
+            if (ch === 'all' || card.classList.contains(ch)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // تشغيل التوليد التلقائي عند تحميل الصفحة
+    window.onload = generateCards;
+</script>
+
+</body>
+</html>
